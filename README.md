@@ -114,7 +114,7 @@ Re-reads the persisted candidate (matching terminal PASS status, **no model call
 
 ### 7. Hash-bound human decision
 
-A human then approves or rejects the review-ready candidate. The decision binds to the exact `candidateId` and the candidate's current `combinedDiffHash`; a stale or mismatched hash is rejected, and only a real-mode candidate in `READY_FOR_HUMAN_REVIEW` is eligible. Approval exports the verified diff and rollback handle only — it never merges or deploys. Fixture-mode candidates can never reach this step.
+A human then approves or rejects the review-ready candidate in the [control dashboard](#run-the-control-plane). The decision binds to the exact `candidateId` and the candidate's current `combinedDiffHash`; a stale or mismatched hash is rejected, and only a real-mode candidate in `READY_FOR_HUMAN_REVIEW` is eligible. Approval exports the verified diff and rollback handle only — it never merges or deploys. Fixture-mode candidates can never reach this step.
 
 ## Run the control plane
 
@@ -123,7 +123,9 @@ npm run build:packages
 npm run dev -w @roveproof/control
 ```
 
-Open <http://127.0.0.1:3000>. The loopback-only dashboard replays the checked-in golden fixture through ten persisted phases and terminates as `INCONCLUSIVE`. Fixture provenance is visible throughout and the control API exposes no approval route.
+Open <http://127.0.0.1:3000>. The loopback-only dashboard replays the checked-in golden fixture through ten persisted phases and terminates as `INCONCLUSIVE`. Fixture provenance is visible throughout, and fixture-mode candidates can never be approved or rejected.
+
+When a real-mode candidate is in `READY_FOR_HUMAN_REVIEW` (step 6), the dashboard also shows a review panel with the verification verdict and budgets, the combined diff, and **Approve fix** / **Reject** buttons that ask for confirmation. The decision goes to `POST /api/candidates/<candidateId>/decision`, which re-checks mode, state, and the current `combinedDiffHash`, and records one write-once decision. There is no operator login yet, so the decision record names a fixed actor.
 
 Run its production-mode browser check with:
 
