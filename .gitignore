@@ -39,3 +39,6 @@ HANDOFF.md
 /2.png
 /3.png
 /4.png
+
+# local run archives
+var/roveproof-archive-*/
